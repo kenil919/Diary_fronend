@@ -1,0 +1,241 @@
+
+<app-sidebar></app-sidebar>
+
+<div class="dashboard-page">
+
+  <!-- Top Header -->
+  <header class="top-header">
+
+    <button class="mobile-menu-btn"
+            (click)="sidebar.toggleMenu()">
+      <i class="bi bi-list"></i>
+    </button>
+
+    <div class="header-title">
+      <h5>My Dashboard</h5>
+      <small>Your personal space</small>
+    </div>
+
+    <div class="header-right">
+      <div class="today-date">
+        <i class="bi bi-calendar3"></i>
+        {{ today | date:'dd MMM yyyy' }}
+      </div>
+
+      <div class="profile-icon">
+        <i class="bi bi-person-fill"></i>
+      </div>
+    </div>
+
+  </header>
+
+  <!-- Main Content -->
+  <main class="main-content">
+
+    <!-- Welcome Section -->
+    <section class="welcome-section">
+
+      <div>
+        <p class="welcome-label">YOUR PERSONAL SPACE</p>
+
+        <h2>
+          Welcome back, {{ userName }}!
+          <span>👋</span>
+        </h2>
+
+        <p>
+          Keep your thoughts organized and make today count.
+        </p>
+      </div>
+
+      <div class="welcome-icon">
+        <i class="bi bi-journal-bookmark"></i>
+      </div>
+
+    </section>
+
+    <!-- Statistics -->
+    <section class="stats-grid">
+
+      <div class="stat-card">
+        <div class="stat-icon blue">
+          <i class="bi bi-journal-text"></i>
+        </div>
+
+        <div>
+          <p>Total Notes</p>
+          <h3>{{ notes.length }}</h3>
+          <small>Your saved notes</small>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon purple">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+
+        <div>
+          <p>Completed Tasks</p>
+          <h3>{{ completedTasks }}</h3>
+          <small>Tasks completed</small>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon orange">
+          <i class="bi bi-clock-history"></i>
+        </div>
+
+        <div>
+          <p>Pending Tasks</p>
+          <h3>{{ pendingTasks }}</h3>
+          <small>Tasks remaining</small>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-icon green">
+          <i class="bi bi-calendar-check"></i>
+        </div>
+
+        <div>
+          <p>Today's Date</p>
+          <h3>{{ today | date:'dd' }}</h3>
+          <small>{{ today | date:'MMMM yyyy' }}</small>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Dashboard Content -->
+    <section class="content-grid">
+
+      <!-- Recent Notes -->
+      <div class="content-card">
+
+        <div class="section-header">
+          <div>
+            <h5>Recent Notes</h5>
+            <p>Your latest thoughts and ideas</p>
+          </div>
+
+          <button class="view-btn" (click)="openNotes()">
+            View All
+          </button>
+        </div>
+
+        <div class="note-list">
+
+          <div class="note-item" *ngFor="let note of notes">
+
+            <div class="note-icon">
+              <i class="bi" [ngClass]="note.icon"></i>
+            </div>
+
+            <div class="note-details">
+              <h6>{{ note.title }}</h6>
+              <small>
+                {{ note.category }} ·
+                {{ note.date | date:'dd MMM, h:mm a' }}
+              </small>
+            </div>
+
+            <i class="bi bi-chevron-right note-arrow"></i>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <!-- Daily Checklist -->
+      <div class="content-card">
+
+        <div class="section-header">
+          <div>
+            <h5>Today's Checklist</h5>
+            <p>Keep moving towards your goals</p>
+          </div>
+
+          <button class="add-btn" (click)="addTask()">
+            <i class="bi bi-plus-lg"></i>
+            Add
+          </button>
+        </div>
+
+        <div class="task-progress">
+          <div>
+            <strong>{{ completedTasks }}/{{ tasks.length }}</strong>
+            <small> tasks completed</small>
+          </div>
+
+          <div class="progress">
+            <div class="progress-bar"
+                 [style.width.%]="tasks.length ? completedTasks / tasks.length * 100 : 0">
+            </div>
+          </div>
+        </div>
+
+        <div class="task-list">
+
+          <div class="task-item" *ngFor="let task of tasks">
+
+            <label class="task-label">
+
+              <input
+                type="checkbox"
+                [checked]="task.completed"
+                (change)="toggleTask(task)"
+              />
+
+              <span [class.completed]="task.completed">
+                {{ task.title }}
+              </span>
+
+            </label>
+
+            <button class="delete-task"
+                    (click)="deleteTask(task.id)">
+              <i class="bi bi-trash"></i>
+            </button>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-section">
+
+      <h5>Quick Actions</h5>
+
+      <div class="quick-grid">
+
+        <button class="quick-card" (click)="openDiary()">
+          <i class="bi bi-journal-plus"></i>
+          <span>Write Diary</span>
+          <small>Record your day</small>
+        </button>
+
+        <button class="quick-card" (click)="openNotes()">
+          <i class="bi bi-sticky"></i>
+          <span>Create Note</span>
+          <small>Save a new idea</small>
+        </button>
+
+        <button class="quick-card" (click)="addTask()">
+          <i class="bi bi-list-check"></i>
+          <span>Add Checklist</span>
+          <small>Plan your activities</small>
+        </button>
+
+      </div>
+
+    </section>
+
+  </main>
+
+</div>

@@ -1,0 +1,71 @@
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+
+      <div class="card shadow border-0 p-4">
+
+        <h2 class="text-center mb-2">Create Account</h2>
+
+        <p class="text-center text-muted mb-4">
+          Start your personal diary
+        </p>
+
+        @if(errorMessage){
+          <div class="alert alert-danger">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+
+          <div class="mb-3">
+            <label class="form-label">Full Name</label>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Enter your name"
+              formControlName="name"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input
+              type="email"
+              class="form-control"
+              placeholder="Enter your email"
+              formControlName="email"
+            />
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+            <input
+              type="password"
+              class="form-control"
+              placeholder="Minimum 8 characters"
+              formControlName="password"
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary w-100"
+            [disabled]="loading">
+
+            {{ loading ? 'Creating account...' : 'Register' }}
+
+          </button>
+
+        </form>
+
+        <p class="text-center mt-3 mb-0">
+          Already have an account?
+          <a routerLink="/login">Login</a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+</div>

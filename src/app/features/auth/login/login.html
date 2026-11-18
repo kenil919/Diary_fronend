@@ -1,0 +1,72 @@
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-md-5">
+
+      <div class="card shadow border-0 p-4">
+
+        <h2 class="text-center mb-2">Welcome Back</h2>
+
+        <p class="text-center text-muted mb-4">
+          Login to your Private Diary
+        </p>
+
+        @if(errorMessage){
+          <div class="alert alert-danger">
+            {{ errorMessage }}
+          </div>
+        }
+
+        <form [formGroup]="loginForm" (submit)="onSubmit()">
+
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+
+            <input
+              type="email"
+              class="form-control"
+              placeholder="Enter your email"
+              formControlName="email"
+              #emailInput
+            />
+
+            @if(emailInput.value && emailInput.validity.typeMismatch){
+              <small class="text-danger" >
+                Please enter a valid email.
+              </small>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Password</label>
+
+            <input
+              type="password"
+              class="form-control"
+              placeholder="Enter password"
+              formControlName="password"
+              required
+              #passwordInput
+            />
+          </div>
+
+          <button
+            type="submit"
+            class="btn btn-primary w-100"
+            [disabled]="loading">
+
+            {{ loading ? 'Logging in...' : 'Login' }}
+
+          </button>
+
+        </form>
+
+        <p class="text-center mt-3 mb-0">
+          Don't have an account?
+          <a routerLink="/register">Register</a>
+        </p>
+
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,83 @@
+
+<div class="mobile-overlay"
+     *ngIf="isMobileMenuOpen"
+     (click)="closeMenu()">
+</div>
+
+<aside class="sidebar"
+       [class.mobile-open]="isMobileMenuOpen">
+
+  <div class="brand">
+    <div class="brand-icon">
+      <i class="bi bi-journal-bookmark-fill"></i>
+    </div>
+
+    <div>
+      <h4>My Diary</h4>
+      <small>Personal Space</small>
+    </div>
+  </div>
+
+  <div class="menu-label">MENU</div>
+
+  <nav class="nav-menu">
+
+    <a routerLink="/dashboard"
+       routerLinkActive="active"
+       (click)="closeMenu()">
+      <i class="bi bi-grid"></i>
+      <span>Dashboard</span>
+    </a>
+
+    <a routerLink="/diary" (click)="closeMenu()">
+      <i class="bi bi-journal-text"></i>
+      <span>My Diary</span>
+    </a>
+
+    <a routerLink="/notes" (click)="closeMenu()">
+      <i class="bi bi-sticky"></i>
+      <span>My Notes</span>
+    </a>
+
+    <a routerLink="/checklist" (click)="closeMenu()">
+      <i class="bi bi-check2-square"></i>
+      <span>Checklist</span>
+    </a>
+
+    <a routerLink="/lists" (click)="closeMenu()">
+      <i class="bi bi-list-ul"></i>
+      <span>My Lists</span>
+    </a>
+
+    <a routerLink="/calendar" (click)="closeMenu()">
+      <i class="bi bi-calendar3"></i>
+      <span>Calendar</span>
+    </a>
+
+  </nav>
+
+  <div class="menu-label second-label">PREFERENCES</div>
+
+  <nav class="nav-menu">
+    <a routerLink="/settings" (click)="closeMenu()">
+      <i class="bi bi-gear"></i>
+      <span>Settings</span>
+    </a>
+  </nav>
+
+  <div class="sidebar-bottom">
+
+    <div class="privacy-card">
+      <i class="bi bi-shield-lock"></i>
+      <strong>Your Private Space</strong>
+      <small>Your memories belong to you.</small>
+    </div>
+
+    <button class="logout-btn" (click)="logout()">
+      <i class="bi bi-box-arrow-right"></i>
+      Logout
+    </button>
+
+  </div>
+
+</aside>
