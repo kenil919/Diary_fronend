@@ -1,10 +1,6 @@
 import { NgModule } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 
-import { ListsRoutingModule } from './lists-routing-module';
-
-@NgModule({
-  declarations: [],
-  imports: [CommonModule, ListsRoutingModule],
-})
+@NgModule({ declarations: [], imports: [CommonModule, FormsModule] })
 export class ListsModule {}

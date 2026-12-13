@@ -1,0 +1,84 @@
+<app-sidebar></app-sidebar>
+
+<div class="lists-container">
+  <header class="lists-header">
+    <div><h3>My Lists</h3><p>Organize shopping, goals and everyday ideas</p></div>
+    <button class="btn add-list-btn" type="button" (click)="openAddModal()"><i class="bi bi-plus-lg"></i> New List</button>
+  </header>
+
+  @if (lists.length) {
+    <div class="lists-grid">
+      @for (list of lists; track list._id) {
+        <article class="list-card" [style.border-top-color]="list.color">
+          <div class="list-card-header">
+            <button class="list-title" type="button" (click)="openViewModal(list)"><h5>{{ list.title }}</h5></button>
+            <div class="list-actions">
+              <button type="button" title="View" (click)="openViewModal(list)"><i class="bi bi-eye"></i></button>
+              <button type="button" title="Edit" (click)="openEditModal(list)"><i class="bi bi-pencil"></i></button>
+              <button type="button" title="Delete" (click)="openDeleteModal(list)"><i class="bi bi-trash"></i></button>
+            </div>
+          </div>
+
+          <div class="list-progress">
+            <span>{{ completedCount(list) }}/{{ list.items.length }} completed</span>
+            <div class="progress"><div class="progress-bar" [style.width.%]="list.items.length ? completedCount(list) / list.items.length * 100 : 0" [style.background]="list.color"></div></div>
+          </div>
+
+          <div class="list-items-preview">
+            @for (item of list.items.slice(0, 5); track item._id || $index) {
+              <label [class.completed]="item.completed">
+                <input type="checkbox" [checked]="item.completed" (change)="toggleListItem(list, item)" />
+                <span>{{ item.text }}</span>
+              </label>
+            }
+            @if (!list.items.length) { <p class="empty-items">No items yet</p> }
+          </div>
+        </article>
+      }
+    </div>
+  } @else {
+    <div class="empty-state"><div class="empty-icon"><i class="bi bi-list-check"></i></div><h5>No lists yet</h5><p>Create a list to organize your tasks and ideas.</p><button class="btn add-list-btn" (click)="openAddModal()"><i class="bi bi-plus-lg"></i> Create List</button></div>
+  }
+
+  <div class="modal fade" id="listModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5>{{ isEditMode ? 'Edit List' : 'Create List' }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <form #listForm="ngForm" (ngSubmit)="saveList()">
+          <div class="modal-body">
+            <div class="mb-3"><label class="form-label">List Title</label><input class="form-control" name="title" [(ngModel)]="listData.title" required maxlength="120" placeholder="Shopping, Goals, Books..." /></div>
+            <div class="mb-3"><label class="form-label">Color</label><input type="color" class="form-control form-control-color" name="color" [(ngModel)]="listData.color" /></div>
+            <label class="form-label">Items</label>
+            <div class="add-item-row"><input class="form-control" [(ngModel)]="newItemText" name="newItem" placeholder="Add an item" (keydown.enter)="$event.preventDefault(); addItem()" /><button type="button" class="btn add-list-btn" (click)="addItem()"><i class="bi bi-plus-lg"></i></button></div>
+            <div class="edit-items">
+              @for (item of listData.items; track $index) {
+                <div><i class="bi bi-circle"></i><span>{{ item.text }}</span><button type="button" (click)="removeItem($index)"><i class="bi bi-x-lg"></i></button></div>
+              }
+            </div>
+          </div>
+          <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn add-list-btn" [disabled]="!listForm.valid || isSaving">{{ isEditMode ? 'Update List' : 'Save List' }}</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="viewListModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header"><h5>{{ selectedList?.title }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div>
+        <div class="modal-body">
+          @if (selectedList) {
+            @for (item of selectedList.items; track item._id || $index) {
+              <label class="view-list-item" [class.completed]="item.completed"><input type="checkbox" [checked]="item.completed" (change)="toggleListItem(selectedList, item)" /><span>{{ item.text }}</span></label>
+            }
+            @if (!selectedList.items.length) { <p class="empty-items">No items in this list</p> }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal fade" id="deleteListModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5>Delete List</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p>Delete <strong>{{ selectedList?.title }}</strong>?</p></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" (click)="confirmDeleteList()">Delete</button></div></div></div>
+  </div>
+</div>

@@ -1,0 +1,94 @@
+@use '../../shared/styles/pages.scss';
+
+.diary-container {
+  width: auto;
+  height: 100vh;
+  margin-left: 250px;
+  padding: 25px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.diary-header {
+  flex: 0 0 auto;
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #edf0f5;
+  background: #fff;
+  z-index: 10;
+}
+
+.diary-header .btn-primary {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  font-weight: 600;
+}
+
+.diary-list-area,
+.diary-content {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.diary-list-area {
+  display: flex;
+  flex-direction: column;
+}
+
+.diary-scroll-area {
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 4px 12px 24px 4px;
+  scrollbar-gutter: stable;
+}
+
+.diary-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.diary-card {
+  border: none;
+  border-radius: 15px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+  transition: 0.3s;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+  }
+}
+
+.modal-content {
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.modal-header {
+  background: #f5f8ff;
+}
+
+.form-control {
+  border-radius: 9px;
+  padding: 11px;
+}
+
+.btn {
+  border-radius: 8px;
+}
+
+@media (max-width: 768px) {
+  .diary-container {
+    margin-left: 0;
+    padding: 18px;
+  }
+
+  .diary-header {
+    align-items: flex-start;
+    gap: 12px;
+  }
+}

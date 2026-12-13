@@ -1,0 +1,30 @@
+<app-sidebar></app-sidebar>
+
+<div class="calendar-container">
+  <header class="calendar-header"><div><h3>Calendar</h3><p>View and manage your upcoming events</p></div><button class="btn calendar-add-btn" (click)="openAddModal()"><i class="bi bi-plus-lg"></i> Add Event</button></header>
+
+  <section class="calendar-card">
+    <div class="calendar-toolbar"><button type="button" class="today-btn" (click)="today()">Today</button><div class="month-controls"><button type="button" (click)="previousMonth()"><i class="bi bi-chevron-left"></i></button><h4>{{ monthName }}</h4><button type="button" (click)="nextMonth()"><i class="bi bi-chevron-right"></i></button></div><div></div></div>
+
+    <div class="weekday-row"><span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span></div>
+
+    <div class="calendar-grid">
+      @for (day of calendarDays; track day.date) {
+        <div class="calendar-day" [class.other-month]="!day.currentMonth" [class.today]="isToday(day.date)" (dblclick)="openAddModal(day.date)">
+          <button type="button" class="day-number" (click)="openAddModal(day.date)">{{ day.date.getDate() }}</button>
+          @for (event of eventsForDate(day.date).slice(0, 3); track event._id) {
+            <button type="button" class="calendar-event" [style.background]="event.color" (click)="openEditModal(event)">
+              @if (event.time) { <span>{{ event.time }}</span> } {{ event.title }}
+            </button>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <div class="modal fade" id="eventModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5>{{ isEditMode ? 'Edit Event' : 'Add Event' }}</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><form #eventForm="ngForm" (ngSubmit)="saveEvent()"><div class="modal-body"><div class="mb-3"><label class="form-label">Event Title</label><input class="form-control" name="title" [(ngModel)]="eventData.title" required maxlength="160" /></div><div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" name="description" [(ngModel)]="eventData.description" rows="3"></textarea></div><div class="row"><div class="col-md-6 mb-3"><label class="form-label">Date</label><input type="date" class="form-control" name="date" [(ngModel)]="eventData.date" required /></div><div class="col-md-6 mb-3"><label class="form-label">Time</label><input type="time" class="form-control" name="time" [(ngModel)]="eventData.time" /></div></div><div class="mb-3"><label class="form-label">Color</label><input type="color" class="form-control form-control-color" name="color" [(ngModel)]="eventData.color" /></div></div><div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn calendar-add-btn" [disabled]="!eventForm.valid || isSaving">{{ isEditMode ? 'Update Event' : 'Save Event' }}</button></div></form></div></div></div>
+
+  @if (selectedEvent) {
+    <div class="modal fade" id="deleteEventModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5>Delete Event</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><p>Delete <strong>{{ selectedEvent.title }}</strong>?</p></div><div class="modal-footer"><button class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger" (click)="confirmDeleteEvent()">Delete</button></div></div></div></div>
+  }
+</div>

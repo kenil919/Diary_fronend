@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth';
 import { Router } from '@angular/router';
+import { EncryptionService } from '../../../core/services/encryption';
 
 @Component({
   selector: 'app-register',
@@ -18,7 +19,8 @@ export class Register {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private encryptionService: EncryptionService
   ) {
     this.registerForm = this.fb.group({
     name: ['', [Validators.required, Validators.minLength(2)]],
@@ -37,10 +39,12 @@ export class Register {
     this.loading = true;
     this.errorMessage = '';
 
+    const encryptionSalt = this.encryptionService.generateSalt();
     const data = {
       name: this.registerForm.value.name!,
       email: this.registerForm.value.email!,
-      password: this.registerForm.value.password!
+      password: this.registerForm.value.password!,
+      encryptionSalt
     };
 
     this.authService.register(data).subscribe({

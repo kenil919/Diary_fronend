@@ -1,0 +1,30 @@
+<app-sidebar></app-sidebar>
+
+<div class="settings-container">
+  <header class="settings-header"><div><h3>Settings</h3><p>Manage your personal workspace preferences</p></div></header>
+
+  <section class="settings-grid">
+    <article class="settings-card profile-card">
+      <div class="settings-card-icon"><i class="bi bi-person-circle"></i></div>
+      <div><small>Account</small><h5>{{ isLoadingUser ? 'Loading account...' : (user?.name || 'Account unavailable') }}</h5><p>{{ isLoadingUser ? '' : (user?.email || '') }}</p></div>
+    </article>
+
+    <article class="settings-card">
+      <div class="settings-card-header"><div><small>Notifications</small><h5>Reminders</h5></div><i class="bi bi-bell"></i></div>
+      <label class="setting-row"><div><strong>Daily reminders</strong><small>Show reminders for today's checklist</small></div><input type="checkbox" [(ngModel)]="preferences.dailyReminders" (change)="savePreferences()" /></label>
+      <label class="setting-row"><div><strong>Note reminders</strong><small>Receive a gentle reminder to write a note</small></div><input type="checkbox" [(ngModel)]="preferences.noteReminders" (change)="savePreferences()" /></label>
+    </article>
+
+    <article class="settings-card">
+      <div class="settings-card-header"><div><small>Appearance</small><h5>Workspace</h5></div><i class="bi bi-palette"></i></div>
+      <label class="setting-row"><div><strong>Compact view</strong><small>Use tighter spacing in lists and cards</small></div><input type="checkbox" [(ngModel)]="preferences.compactView" (change)="savePreferences()" /></label>
+    </article>
+
+    <article class="settings-card danger-card">
+      <div class="settings-card-header"><div><small>Privacy</small><h5>Security</h5></div><i class="bi bi-shield-lock"></i></div>
+      <p>Clear the local encryption key. You will need to unlock the diary again.</p>
+      <button type="button" class="btn btn-outline-danger" (click)="clearEncryptionKey()"><i class="bi bi-key"></i> Clear Encryption Key</button>
+      <button type="button" class="btn btn-light" (click)="clearLocalPreferences()">Reset Preferences</button>
+    </article>
+  </section>
+</div>

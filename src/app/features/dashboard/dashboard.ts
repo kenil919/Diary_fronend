@@ -1,11 +1,14 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { AuthService } from '../../core/services/auth';
-import { Router } from '@angular/router';
+import { NavigationEnd, Router } from '@angular/router';
+import { Subscription, filter } from 'rxjs';
 import { SharedModule } from '../../shared/shared-module';
 import { Sidebar } from '../../shared/sidebar/sidebar';
+import { ChecklistService } from '../../core/services/checklist';
+import { NotesService } from '../../core/services/notes';
 
 interface DashboardTask {
-  id: number;
+  id: number | string;
   title: string;
   completed: boolean;
 }
@@ -23,7 +26,7 @@ interface DashboardNote {
   styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',
 })
-export class Dashboard implements OnInit{
+export class Dashboard implements OnInit, OnDestroy {
 
   @ViewChild(Sidebar)
   sidebar!: Sidebar;
@@ -31,41 +34,38 @@ export class Dashboard implements OnInit{
   userName = 'User';
   today = new Date();
 
-  tasks: DashboardTask[] = [
-    { id: 1, title: 'Practice Angular', completed: false },
-    { id: 2, title: 'Improve English communication', completed: false },
-    { id: 3, title: 'Read something new', completed: true },
-    { id: 4, title: `Review today's progress`, completed: false }
-  ];
-
-  notes: DashboardNote[] = [
-    {
-      title: 'My Learning Goals',
-      category: 'Personal',
-      date: new Date(),
-      icon: 'bi-book'
-    },
-    {
-      title: 'Project Ideas',
-      category: 'Work',
-      date: new Date(),
-      icon: 'bi-lightbulb'
-    },
-    {
-      title: `Today's Thoughts`,
-      category: 'Diary',
-      date: new Date(),
-      icon: 'bi-journal-text'
-    }
-  ];
+  tasks: DashboardTask[] = [];
+  notes: DashboardNote[] = [];
+  isLoadingDashboard = true;
+  private navigationSubscription?: Subscription;
 
   constructor(
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private checklistService: ChecklistService,
+    private notesService: NotesService,
+    private cdr: ChangeDetectorRef,
   ){}
 
   ngOnInit(): void {
+    const cachedUser = this.authService.getCachedUser();
+    if (cachedUser?.name) this.userName = cachedUser.name;
+
     this.loadUser();
+    this.loadDashboardData();
+
+    this.navigationSubscription = this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+    ).subscribe((event) => {
+      if (event.urlAfterRedirects === '/dashboard') {
+        this.loadUser();
+        this.loadDashboardData();
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.navigationSubscription?.unsubscribe();
   }
 
   loadUser(): void {
@@ -81,6 +81,45 @@ export class Dashboard implements OnInit{
     });
   }
 
+  loadDashboardData(): void {
+    this.isLoadingDashboard = true;
+
+    this.checklistService.getChecklists().subscribe({
+      next: (response) => {
+        const tasks = Array.isArray(response.data) ? response.data : [];
+        this.tasks = tasks.map((task: any) => ({
+          id: task._id,
+          title: task.title,
+          completed: task.completed,
+        }));
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.tasks = [];
+        this.cdr.detectChanges();
+      },
+    });
+
+    this.notesService.getNotes().subscribe({
+      next: (response) => {
+        const notes = Array.isArray(response.data) ? response.data : [];
+        this.notes = notes.slice(0, 5).map((note: any) => ({
+          title: note.title,
+          category: note.category,
+          date: new Date(note.updatedAt),
+          icon: 'bi-sticky',
+        }));
+        this.isLoadingDashboard = false;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.notes = [];
+        this.isLoadingDashboard = false;
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
   get completedTasks(): number {
     return this.tasks.filter(task => task.completed).length;
   }
@@ -90,23 +129,55 @@ export class Dashboard implements OnInit{
   }
 
   toggleTask(task: DashboardTask): void {
-    task.completed = !task.completed;
+    if (typeof task.id !== 'string') {
+      task.completed = !task.completed;
+      return;
+    }
+
+    this.checklistService.toggleChecklist(task.id).subscribe({
+      next: (response: any) => {
+        if (response.data) task.completed = response.data.completed;
+        this.loadDashboardData();
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
   }
 
   addTask(): void {
     const title = prompt('Enter your new task:');
 
-    if (title && title.trim()) {
-      this.tasks.push({
-        id: Date.now(),
-        title: title.trim(),
-        completed: false
+    if (title?.trim()) {
+      this.checklistService.createChecklist({ title: title.trim(), completed: false }).subscribe({
+        next: (response: any) => {
+          if (response.data) {
+            this.tasks = [
+              { id: response.data._id, title: response.data.title, completed: response.data.completed },
+              ...this.tasks,
+            ];
+            this.loadDashboardData();
+            this.cdr.detectChanges();
+          }
+        },
+        error: () => {},
       });
     }
   }
 
-  deleteTask(id: number): void {
-    this.tasks = this.tasks.filter(task => task.id !== id);
+  deleteTask(id: number | string): void {
+    if (typeof id !== 'string') {
+      this.tasks = this.tasks.filter(task => task.id !== id);
+      return;
+    }
+
+    this.checklistService.deleteChecklist(id).subscribe({
+      next: () => {
+        this.tasks = this.tasks.filter(task => task.id !== id);
+        this.loadDashboardData();
+        this.cdr.detectChanges();
+      },
+      error: () => {},
+    });
   }
 
   openNotes(): void {

@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { AuthService } from '../../core/services/auth';
 import { Router, RouterModule } from '@angular/router';
+import { EncryptionService } from '../../core/services/encryption';
 
 @Component({
   selector: 'app-sidebar',
@@ -12,7 +13,7 @@ export class Sidebar {
 
   isMobileMenuOpen = false;
 
-  constructor(private authService: AuthService, private router: Router){}
+  constructor(private authService: AuthService, private router: Router, private encryptionService: EncryptionService){}
 
   toggleMenu(): void {
     this.isMobileMenuOpen = !this.isMobileMenuOpen;
@@ -23,14 +24,13 @@ export class Sidebar {
   }
 
   logout(): void {
+    this.encryptionService.clearKey();
+    localStorage.removeItem('token');
+
     this.authService.logout().subscribe({
       next: () => this.router.navigate(['/login']),
-      error: (error) => {
-        console.error('Logout failed:', error);
-      }
+      error: () => this.router.navigate(['/login']),
     });
   }
-
-
 
 }

@@ -1,0 +1,230 @@
+<app-sidebar></app-sidebar>
+
+<div class="notes-container">
+  <header class="notes-header">
+    <div>
+      <h3>My Notes</h3>
+      <p>Capture ideas, reminders and important thoughts</p>
+    </div>
+
+    <button type="button" class="btn add-note-btn" (click)="openAddModal()">
+      <i class="bi bi-plus-lg"></i>
+      Add Note
+    </button>
+  </header>
+
+  <div class="notes-toolbar">
+    <div class="search-box">
+      <i class="bi bi-search"></i>
+      <input
+        type="search"
+        [(ngModel)]="searchText"
+        (ngModelChange)="applyFilters()"
+        placeholder="Search notes..."
+        aria-label="Search notes"
+      />
+    </div>
+
+    <div class="category-filters">
+      <button
+        type="button"
+        [class.active]="selectedCategory === 'All'"
+        (click)="selectedCategory = 'All'; applyFilters()"
+      >
+        All <span>{{ getCategoryCount('All') }}</span>
+      </button>
+
+      @for (category of categories; track category) {
+        <button
+          type="button"
+          [class.active]="selectedCategory === category"
+          (click)="selectedCategory = category; applyFilters()"
+        >
+          {{ category }} <span>{{ getCategoryCount(category) }}</span>
+        </button>
+      }
+    </div>
+  </div>
+
+  <main class="notes-content">
+    @if (isLoading) {
+      <div class="notes-loading" role="status" aria-label="Loading notes">
+        <span class="spinner-border text-primary" aria-hidden="true"></span>
+        <p>Loading your notes...</p>
+      </div>
+    } @else if (filteredNotes.length > 0) {
+      <div class="notes-grid">
+        @for (note of filteredNotes; track trackByNoteId($index, note)) {
+          <article class="note-card">
+            <div class="note-card-top">
+              <span class="category-badge" [attr.data-category]="note.category">
+                {{ note.category }}
+              </span>
+
+              <div class="note-actions">
+                <button type="button" title="View note" (click)="openViewModal(note)">
+                  <i class="bi bi-eye"></i>
+                </button>
+                <button type="button" title="Edit note" (click)="openEditModal(note)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button type="button" class="delete-action" title="Delete note" (click)="openDeleteModal(note)">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </div>
+
+            <button type="button" class="note-body" (click)="openViewModal(note)">
+              <h5>{{ note.title }}</h5>
+              <p>{{ note.content }}</p>
+            </button>
+
+            <div class="note-footer">
+              <i class="bi bi-clock"></i>
+              <span>{{ note.updatedAt | date:'MMM d, y · h:mm a' }}</span>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="empty-state">
+        <div class="empty-icon">
+          <i class="bi bi-sticky"></i>
+        </div>
+        <h5>{{ searchText || selectedCategory !== 'All' ? 'No notes found' : 'No notes yet' }}</h5>
+        <p>
+          {{ searchText || selectedCategory !== 'All'
+            ? 'Try changing your search or category.'
+            : 'Create your first note and keep your ideas organized.' }}
+        </p>
+        @if (!searchText && selectedCategory === 'All') {
+          <button type="button" class="btn add-note-btn" (click)="openAddModal()">
+            <i class="bi bi-plus-lg"></i>
+            Create Note
+          </button>
+        }
+      </div>
+    }
+  </main>
+
+  <!-- Add / Edit Modal -->
+  <div class="modal fade" id="noteModal" tabindex="-1" aria-labelledby="noteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="noteModalLabel">
+            {{ isEditMode ? 'Edit Note' : 'Create a New Note' }}
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <form #noteForm="ngForm" (ngSubmit)="saveNote()">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label">Note Title</label>
+              <input
+                type="text"
+                class="form-control"
+                name="title"
+                [(ngModel)]="noteData.title"
+                maxlength="120"
+                required
+                placeholder="Enter a clear title"
+              />
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Category</label>
+              <select class="form-select" name="category" [(ngModel)]="noteData.category">
+                @for (category of categories; track category) {
+                  <option [value]="category">{{ category }}</option>
+                }
+              </select>
+            </div>
+
+            <div>
+              <label class="form-label">Note Content</label>
+              <textarea
+                class="form-control"
+                name="content"
+                [(ngModel)]="noteData.content"
+                rows="8"
+                required
+                placeholder="Write your note here..."
+              ></textarea>
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal" [disabled]="isSaving">
+              Cancel
+            </button>
+            <button type="submit" class="btn add-note-btn" [disabled]="!noteForm.valid || isSaving">
+              @if (isSaving) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+                Saving...
+              } @else {
+                <i class="bi bi-check-lg me-1"></i>
+                {{ isEditMode ? 'Update Note' : 'Save Note' }}
+              }
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- View Modal -->
+  <div class="modal fade" id="viewNoteModal" tabindex="-1" aria-labelledby="viewNoteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <div>
+            <span class="category-badge" [attr.data-category]="selectedNote?.category">
+              {{ selectedNote?.category }}
+            </span>
+            <h5 class="modal-title mt-2" id="viewNoteModalLabel">
+              {{ selectedNote?.title }}
+            </h5>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+
+        <div class="modal-body view-note-body">
+          @if (selectedNote) {
+            <div class="view-note-date">
+              <i class="bi bi-clock"></i>
+              Updated {{ selectedNote.updatedAt | date:'MMMM d, y · h:mm a' }}
+            </div>
+            <p>{{ selectedNote.content }}</p>
+          }
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Modal -->
+  <div class="modal fade" id="deleteNoteModal" tabindex="-1" aria-labelledby="deleteNoteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="deleteNoteModalLabel">Delete Note</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">
+            Are you sure you want to delete <strong>{{ selectedNote?.title }}</strong>? This action cannot be undone.
+          </p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-danger" (click)="confirmDeleteNote()">Delete Note</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

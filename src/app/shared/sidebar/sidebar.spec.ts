@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AppModule } from '../../app-module';
 import { Sidebar } from './sidebar';
 
 describe('Sidebar', () => {
@@ -6,16 +7,10 @@ describe('Sidebar', () => {
   let fixture: ComponentFixture<Sidebar>;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({
-      declarations: [Sidebar],
-    }).compileComponents();
-
+    await TestBed.configureTestingModule({ imports: [AppModule] }).compileComponents();
     fixture = TestBed.createComponent(Sidebar);
     component = fixture.componentInstance;
-    await fixture.whenStable();
   });
 
-  it('should create', () => {
-    expect(component).toBeTruthy();
-  });
+  it('should create', () => expect(component).toBeTruthy());
 });

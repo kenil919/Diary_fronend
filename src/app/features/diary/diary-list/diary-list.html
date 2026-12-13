@@ -1,0 +1,60 @@
+<!-- Loading -->
+@if (loading) {
+  <div class="text-center py-4">
+    Loading diaries...
+  </div>
+}
+
+<!-- No diaries -->
+@else if (diaries.length === 0) {
+  <div class="text-center text-muted py-5">
+    No diaries found.
+  </div>
+}
+
+<!-- Diary List -->
+@else {
+  <div class="row g-4 diary-list">
+    @for (diary of diaries; track $index) {
+      <div class="col-12 col-md-6 col-xl-4">
+        <article class="diary-card card h-100">
+          <div class="diary-card-body">
+            <div class="diary-card-header">
+              <span class="diary-icon">
+                <i class="bi bi-journal-text"></i>
+              </span>
+
+              @if (diary.createdAt) {
+                <time class="diary-date">
+                  {{ diary.createdAt | date:'MMM d, y' }}
+                </time>
+              }
+            </div>
+
+            <h3 class="diary-title">{{ diary.title || 'Untitled Diary' }}</h3>
+            <p class="diary-preview">
+              {{ diary.content || diary.description || 'No diary content.' }}
+            </p>
+          </div>
+
+          <div class="diary-card-footer">
+            <button type="button" class="card-action view-action" (click)="onView(diary)" title="View diary">
+              <i class="bi bi-eye"></i>
+              <span>View</span>
+            </button>
+
+            <button type="button" class="card-action edit-action" (click)="onEdit(diary)" title="Edit diary">
+              <i class="bi bi-pencil-square"></i>
+              <span>Edit</span>
+            </button>
+
+            <button type="button" class="card-action delete-action" (click)="onDelete(diary)" title="Delete diary">
+              <i class="bi bi-trash"></i>
+              <span>Delete</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    }
+  </div>
+}
