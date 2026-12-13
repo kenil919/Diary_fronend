@@ -20,7 +20,7 @@ export interface AuthResponse {
   providedIn: 'root',
 })
 export class AuthService {
-  private apiUrl = 'http://localhost:5000/api/auth';
+  private apiUrl = 'https://diary-backend-ddzf.onrender.com/api/auth';
   private readonly USER_CACHE_KEY = 'digital-diary-user';
   private readonly currentUserSubject = new BehaviorSubject<User | null>(this.readCachedUser());
 

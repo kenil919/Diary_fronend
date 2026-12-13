@@ -30,7 +30,7 @@ export interface Diary {
 })
 
 export class DiaryService {
-  private apiUrl = 'http://localhost:5000/api/diary';
+  private apiUrl = 'https://diary-backend-ddzf.onrender.com/api/diary';
   
   constructor(private http: HttpClient){}
   

@@ -21,7 +21,7 @@ export interface ChecklistResponse {
 
 @Injectable({ providedIn: 'root' })
 export class ChecklistService {
-  private apiUrl = 'http://localhost:5000/api/checklists';
+  private apiUrl = 'https://diary-backend-ddzf.onrender.com/api/checklists';
 
   constructor(private http: HttpClient) {}
 

@@ -18,7 +18,7 @@ export interface PersonalList {
 
 @Injectable({ providedIn: 'root' })
 export class ListsService {
-  private apiUrl = 'http://localhost:5000/api/lists';
+  private apiUrl = 'https://diary-backend-ddzf.onrender.com/api/lists';
   constructor(private http: HttpClient) {}
 
   private headers() {

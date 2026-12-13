@@ -14,7 +14,7 @@ export interface CalendarEvent {
 
 @Injectable({ providedIn: 'root' })
 export class CalendarService {
-  private apiUrl = 'http://localhost:5000/api/calendar';
+  private apiUrl = 'https://diary-backend-ddzf.onrender.com/api/calendar';
   constructor(private http: HttpClient) {}
 
   private headers() {
